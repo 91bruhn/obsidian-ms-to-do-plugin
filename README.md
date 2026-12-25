@@ -54,7 +54,12 @@ Microsoft To Do/
     Angebot vorbereiten.md
   Privat/
     Fahrrad reparieren.md
+    __Attachements/
+      Fahrrad reparieren.jpg
+  Links.md
 ```
+
+`Links.md` ist hier eine URL-Liste, siehe [Einstellungen pro Liste](#einstellungen-pro-liste).
 
 ## Erzeugtes Markdown
 
@@ -62,7 +67,7 @@ Microsoft To Do/
 ---
 ms-todo-task-id: "<Graph-Task-ID>"
 ms-todo-list-id: "<Graph-Listen-ID>"
-dateCreated: 2026-07-09T04:07:52.536+02:00
+date_created: 2026-07-09T04:07:52
 priority: high
 status: none
 tags:
@@ -72,21 +77,53 @@ tags:
 
 <!-- ms-todo:start (Inhalt wird beim Import ersetzt) -->
 
-# Teilaufgaben
+## Teilaufgaben
 
 - Offener Checklistenpunkt
 
-# Notizen
+## Notizen
 
 Inhalt der Microsoft-To-Do-Notiz
+
+## Anhänge
+
+![[Angebot vorbereiten.jpg|IMG_1234.jpg]] <!-- ms-todo-attachment: 0abc123 -->
 
 <!-- ms-todo:end -->
 ```
 
 - Erledigte Aufgaben und erledigte Checklistenpunkte werden nicht angezeigt oder importiert.
 - `priority` ist nur für als wichtig markierte Aufgaben `high`, ansonsten `low`.
-- `dateCreated` wird in die lokale Zeitzone des Rechners konvertiert.
-- Die Markierungen erscheinen nur, wenn die Aufgabe Teilaufgaben oder eine Notiz enthält.
+- `date_created` ist der Erstellungszeitpunkt der Aufgabe in der lokalen Zeit des Rechners. Obsidian zeigt ihn als Datum und Uhrzeit an, zum Beispiel `25.12.2026 11:25`, wenn die Property den Typ „Datum & Uhrzeit“ hat.
+- Die Markierungen erscheinen nur, wenn die Aufgabe Teilaufgaben, eine Notiz, eine URL im Titel oder Anhänge enthält.
+- Teilaufgaben werden als Aufzählungspunkte übernommen, auf Wunsch als Checkboxen. Dort gesetzte Haken werden beim nächsten Import zurückgesetzt, solange die Teilaufgabe in Microsoft To Do offen ist.
+
+### Titel und URLs
+
+- Der Aufgabentitel wird zum Dateinamen. In Dateinamen verbotene Zeichen und Zeichen, die Obsidian-Links stören (`#`, `^`, `[`, `]`), werden ersetzt.
+- Besteht der Titel nur aus einer URL, heißt die Note zum Beispiel `URL - example.com-artikel`. Ein Doppelpunkt ist in Windows-Dateinamen nicht erlaubt.
+- URLs aus dem Titel stehen vollständig und ohne Aufzählungspunkt unter `## Notizen`.
+
+### Anhänge
+
+- Anhänge landen am Speicherort aus den Obsidian-Einstellungen unter **Dateien & Links**, dort im Unterordner `__Attachements`. Der Name ist einstellbar; ein leeres Feld bedeutet keinen Unterordner.
+- Standardmäßig heißen sie wie die Note, bei mehreren Anhängen `Note_1.jpg`, `Note_2.jpg` und so weiter. Der Link zeigt den originalen Namen. Alternativ behalten die Dateien ihren originalen Namen.
+- Bilder werden eingebettet, andere Dateien verlinkt.
+- Der Kommentar hinter dem Link kennzeichnet bereits importierte Anhänge, damit sie nicht erneut geladen werden. Umbenennen und Verschieben in Obsidian ist möglich.
+- Das Plugin löscht oder verschiebt keine Anhänge. Wird eine Note durch einen neuen Titel umbenannt, behalten vorhandene Anhänge ihren Namen.
+
+### Einstellungen pro Liste
+
+Klicke in den Plugin-Einstellungen auf **Listen laden** und klappe die gewünschte Liste auf.
+
+- **Properties:** YAML, das jede Note der Liste erhält, zum Beispiel die Referenz auf ein Projekt. Links brauchen Anführungszeichen. `status` und `tags` ersetzen bei neuen Notes die Standardwerte. Bestehende Notes erhalten beim erneuten Import nur Properties, die ihnen noch fehlen.
+- **Nur URLs sammeln:** Alle URLs aus den Aufgabentiteln landen in einer Note mit dem Namen der Liste. Bereits enthaltene URLs werden übersprungen. Aufgaben ohne URL im Titel werden nicht importiert und im Ergebnis genannt; Notizen, Teilaufgaben und Anhänge werden in diesem Modus nicht übernommen. Die Note darf ergänzt, umbenannt und verschoben werden. Eine gelöschte URL kommt wieder, solange ihre Aufgabe offen ist und erneut importiert wird.
+
+```yaml
+type: note
+areas:
+  - "[[Mein Projekt]]"
+```
 
 ### Erneuter Import
 
@@ -94,6 +131,7 @@ Inhalt der Microsoft-To-Do-Notiz
 | --- | --- |
 | Text zwischen `ms-todo:start` und `ms-todo:end` | Wird durch den aktuellen Stand aus Microsoft To Do ersetzt. |
 | `ms-todo-list-id` und `priority` | Werden aus Microsoft To Do aktualisiert. |
+| `date_created` und Properties der Liste | Werden nur ergänzt, wenn sie fehlen. `dateCreated` aus älteren Versionen wird umbenannt. |
 | Alle anderen Properties, z. B. `status`, `tags` und eigene | Bleiben unverändert. |
 | Text außerhalb der Markierungen | Bleibt unverändert. |
 | Dateiname und Ordner | Werden an Aufgabentitel und Liste angepasst. |
@@ -111,7 +149,7 @@ Inhalt der Microsoft-To-Do-Notiz
 
 ## Datenschutz
 
-Das Plugin verbindet sich ausschließlich mit den Microsoft-Anmeldeendpunkten und `graph.microsoft.com`. Es liest mit `Tasks.Read` To-Do-Listen, Aufgaben und Checklistenpunkte. Es enthält keine Telemetrie, Werbung oder sonstige Datenübertragung.
+Das Plugin verbindet sich ausschließlich mit den Microsoft-Anmeldeendpunkten und `graph.microsoft.com`. Es liest mit `Tasks.Read` To-Do-Listen, Aufgaben, Checklistenpunkte und Anhänge. Es enthält keine Telemetrie, Werbung oder sonstige Datenübertragung.
 
 ## Entwicklung
 

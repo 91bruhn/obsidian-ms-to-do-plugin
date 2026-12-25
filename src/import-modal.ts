@@ -218,7 +218,7 @@ export class ImportModal extends Modal {
       this.selectedTaskIds.clear();
       this.importedTaskIds = this.importer.getImportedTaskIdCounts();
       new Notice(
-        `Import abgeschlossen: ${this.summary.created} neu, ${this.summary.updated} aktualisiert, ${this.summary.conflicts} Konflikte, ${this.summary.errors} Fehler.`
+        `Import abgeschlossen: ${this.summary.created} neu, ${this.summary.updated} aktualisiert, ${this.summary.skipped} übersprungen, ${this.summary.conflicts} Konflikte, ${this.summary.errors} Fehler.`
       );
     } catch (error: unknown) {
       this.error = errorMessage(error);
@@ -233,13 +233,13 @@ export class ImportModal extends Modal {
     const container = this.contentEl.createDiv({ cls: "ms-todo-importer__result" });
     container.createEl("h3", { text: "Import-Ergebnis" });
     container.createEl("p", {
-      text: `${summary.created} neu · ${summary.updated} aktualisiert · ${summary.conflicts} Konflikte · ${summary.errors} Fehler`
+      text: `${summary.created} neu · ${summary.updated} aktualisiert · ${summary.skipped} übersprungen · ${summary.conflicts} Konflikte · ${summary.errors} Fehler`
     });
-    const notableItems = summary.items.filter((item) => item.status === "conflict" || item.status === "error");
+    const notableItems = summary.items.filter((item) => item.message !== undefined);
     if (notableItems.length > 0) {
       const list = container.createEl("ul");
       for (const item of notableItems) {
-        list.createEl("li", { text: `${item.taskTitle}: ${item.message ?? item.status}` });
+        list.createEl("li", { text: `${item.taskTitle}: ${item.message ?? ""}` });
       }
     }
   }

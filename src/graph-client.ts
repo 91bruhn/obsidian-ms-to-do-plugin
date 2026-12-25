@@ -1,4 +1,4 @@
-import { requestUrl } from "obsidian";
+import { requestUrl, type RequestUrlResponse } from "obsidian";
 import type { MicrosoftAuthService } from "./auth";
 import {
   isRecord,
@@ -6,7 +6,14 @@ import {
   readOptionalString,
   readRequiredString
 } from "./type-guards";
-import type { ChecklistItem, GraphPage, TodoTask, TodoTaskBody, TodoTaskList } from "./types";
+import type {
+  ChecklistItem,
+  GraphPage,
+  TaskAttachment,
+  TodoTask,
+  TodoTaskBody,
+  TodoTaskList
+} from "./types";
 
 const GRAPH_ROOT = "https://graph.microsoft.com/v1.0";
 
@@ -92,6 +99,8 @@ export function parseTodoTask(value: unknown): TodoTask {
   };
   const body = parseTaskBody(value.body);
   if (body !== undefined) result.body = body;
+  const hasAttachments = readOptionalBoolean(value, "hasAttachments", "To-Do-Task");
+  if (hasAttachments !== undefined) result.hasAttachments = hasAttachments;
   return result;
 }
 
@@ -113,11 +122,30 @@ export function parseChecklistItem(value: unknown): ChecklistItem {
   return result;
 }
 
-export interface ChecklistProvider {
+export function parseTaskAttachment(value: unknown): TaskAttachment {
+  if (!isRecord(value)) {
+    throw new Error("Anhang ist kein Objekt.");
+  }
+  return {
+    id: readRequiredString(value, "id", "Anhang"),
+    name: readOptionalString(value, "name", "Anhang")?.trim() || "Anhang"
+  };
+}
+
+export interface AttachmentProvider {
+  listAttachments(listId: string, taskId: string): Promise<TaskAttachment[]>;
+  downloadAttachment(listId: string, taskId: string, attachmentId: string): Promise<ArrayBuffer>;
+}
+
+export interface TaskDetailsProvider extends AttachmentProvider {
   listOpenChecklistItems(listId: string, taskId: string): Promise<ChecklistItem[]>;
 }
 
-export class MicrosoftGraphClient implements ChecklistProvider {
+function getTaskUrl(listId: string, taskId: string): string {
+  return `${GRAPH_ROOT}/me/todo/lists/${encodeURIComponent(listId)}/tasks/${encodeURIComponent(taskId)}`;
+}
+
+export class MicrosoftGraphClient implements TaskDetailsProvider {
   public constructor(private readonly auth: MicrosoftAuthService) {}
 
   public async listTaskLists(): Promise<TodoTaskList[]> {
@@ -142,13 +170,22 @@ export class MicrosoftGraphClient implements ChecklistProvider {
   }
 
   public async listOpenChecklistItems(listId: string, taskId: string): Promise<ChecklistItem[]> {
-    const encodedListId = encodeURIComponent(listId);
-    const encodedTaskId = encodeURIComponent(taskId);
-    const items = await this.getAll(
-      `${GRAPH_ROOT}/me/todo/lists/${encodedListId}/tasks/${encodedTaskId}/checklistItems`,
-      parseChecklistItem
-    );
+    const items = await this.getAll(`${getTaskUrl(listId, taskId)}/checklistItems`, parseChecklistItem);
     return items.filter((item) => !item.isChecked);
+  }
+
+  public async listAttachments(listId: string, taskId: string): Promise<TaskAttachment[]> {
+    return this.getAll(`${getTaskUrl(listId, taskId)}/attachments`, parseTaskAttachment);
+  }
+
+  public async downloadAttachment(
+    listId: string,
+    taskId: string,
+    attachmentId: string
+  ): Promise<ArrayBuffer> {
+    const url = `${getTaskUrl(listId, taskId)}/attachments/${encodeURIComponent(attachmentId)}/$value`;
+    const response = await this.request(url, await this.auth.getAccessToken(), "*/*");
+    return response.arrayBuffer;
   }
 
   private async getAll<T>(initialUrl: string, parser: ItemParser<T>): Promise<T[]> {
@@ -157,26 +194,30 @@ export class MicrosoftGraphClient implements ChecklistProvider {
     let nextUrl: string | undefined = initialUrl;
 
     while (nextUrl) {
-      const response = await requestUrl({
-        url: nextUrl,
-        method: "GET",
-        headers: {
-          Authorization: `Bearer ${accessToken}`,
-          Accept: "application/json"
-        },
-        throw: false
-      });
-
-      if (response.status < 200 || response.status >= 300) {
-        throw new GraphApiError(
-          `Microsoft Graph antwortete mit HTTP ${response.status}: ${response.text.slice(0, 500)}`,
-          response.status
-        );
-      }
+      const response = await this.request(nextUrl, accessToken, "application/json");
       const page = parseGraphPage(response.text, parser);
       result.push(...page.value);
       nextUrl = page.nextLink;
     }
     return result;
+  }
+
+  private async request(url: string, accessToken: string, accept: string): Promise<RequestUrlResponse> {
+    const response = await requestUrl({
+      url,
+      method: "GET",
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+        Accept: accept
+      },
+      throw: false
+    });
+    if (response.status < 200 || response.status >= 300) {
+      throw new GraphApiError(
+        `Microsoft Graph antwortete mit HTTP ${response.status}: ${response.text.slice(0, 500)}`,
+        response.status
+      );
+    }
+    return response;
   }
 }

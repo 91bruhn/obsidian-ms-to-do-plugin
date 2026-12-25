@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { sanitizePathSegment, stableShortHash, withStableSuffix } from "../src/path-utils";
+import { createNoteName, sanitizePathSegment, stableShortHash, withStableSuffix } from "../src/path-utils";
 
 describe("path utilities", () => {
   it("sanitizes invalid and reserved Windows names", () => {
@@ -12,5 +12,19 @@ describe("path utilities", () => {
     expect(stableShortHash("same-id")).toBe(stableShortHash("same-id"));
     expect(stableShortHash("same-id")).not.toBe(stableShortHash("other-id"));
     expect(withStableSuffix("Task", "same-id")).toMatch(/^Task \([a-z0-9]{7}\)$/);
+  });
+
+  it("prefixes URL titles and keeps them readable", () => {
+    expect(createNoteName("https://www.example.com/a/b?c=1#d")).toBe("URL - example.com-a-b-c=1-d");
+    expect(createNoteName(" https://example.com/ ")).toBe("URL - example.com");
+    expect(createNoteName(`https://example.com/${"x".repeat(300)}`).length).toBeLessThanOrEqual(106);
+  });
+
+  it("removes characters that break Obsidian links or hide the note", () => {
+    expect(createNoteName("[Idee] C# lernen")).toBe("(Idee) C- lernen");
+    expect(createNoteName(".gitignore anlegen")).toBe("gitignore anlegen");
+    expect(createNoteName("Lesen: https://example.com/a")).toBe("Lesen- example.com-a");
+    expect(createNoteName("???")).toBe("---");
+    expect(createNoteName("")).toBe("Unbenannter Task");
   });
 });

@@ -8,6 +8,7 @@ import {
   MicrosoftGraphClient,
   parseChecklistItem,
   parseGraphPage,
+  parseTaskAttachment,
   parseTodoTask,
   parseTodoTaskList
 } from "../src/graph-client";
@@ -145,5 +146,25 @@ describe("Graph response parsing", () => {
     );
     const items = await new MicrosoftGraphClient(auth).listOpenChecklistItems("list", "task");
     expect(items.map((item) => item.id)).toEqual(["open"]);
+  });
+
+  it("lists attachments and downloads their raw content", async () => {
+    requestMock
+      .mockResolvedValueOnce(response(200, { value: [{ id: "a/1", name: "Foto.jpg", size: 3 }] }))
+      .mockResolvedValueOnce(response(200, "abc"));
+    const client = new MicrosoftGraphClient(auth);
+    expect(await client.listAttachments("list", "task")).toEqual([{ id: "a/1", name: "Foto.jpg" }]);
+    const data = await client.downloadAttachment("list", "task", "a/1");
+    expect(new TextDecoder().decode(data)).toBe("abc");
+    expect(requestMock.mock.calls[1]?.[0]).toMatchObject({
+      url: "https://graph.microsoft.com/v1.0/me/todo/lists/list/tasks/task/attachments/a%2F1/$value"
+    });
+  });
+
+  it("reports failed downloads and malformed attachments", async () => {
+    requestMock.mockResolvedValueOnce(response(404, "fehlt"));
+    await expect(new MicrosoftGraphClient(auth).downloadAttachment("l", "t", "a")).rejects.toThrow("HTTP 404");
+    expect(() => parseTaskAttachment({ name: "Foto.jpg" })).toThrow("id");
+    expect(parseTaskAttachment({ id: "a", name: null }).name).toBe("Anhang");
   });
 });

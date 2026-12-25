@@ -1,3 +1,5 @@
+import { isSingleUrl } from "./url-utils";
+
 const WINDOWS_RESERVED_NAMES = new Set([
   "CON",
   "PRN",
@@ -53,4 +55,27 @@ export function stableShortHash(value: string): string {
 
 export function withStableSuffix(name: string, id: string): string {
   return `${name} (${stableShortHash(id)})`;
+}
+
+const MAX_URL_NAME_LENGTH = 100;
+
+/** Also avoids characters that are valid in file names but break Obsidian links or hide the file. */
+export function sanitizeFileName(value: string, fallback: string): string {
+  const linkSafe = value
+    .replace(/\[/g, "(")
+    .replace(/\]/g, ")")
+    .replace(/[#^]/g, "-")
+    .replace(/^[\s.]+/, "");
+  return sanitizePathSegment(linkSafe, fallback);
+}
+
+/** Creates the note name for a task title. URLs lose their scheme, pure URL titles get a prefix. */
+export function createNoteName(title: string): string {
+  const withoutScheme = title.trim().replace(/https?:\/\/(?:www\.)?/gi, "");
+  if (!isSingleUrl(title)) {
+    return sanitizeFileName(withoutScheme, "Unbenannter Task");
+  }
+  const readableUrl = withoutScheme.replace(/\/+$/, "").slice(0, MAX_URL_NAME_LENGTH);
+  // A colon is not allowed in Windows file names, hence "URL - " instead of "URL: ".
+  return sanitizeFileName(`URL - ${readableUrl}`, "URL");
 }

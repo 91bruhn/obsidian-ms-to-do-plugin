@@ -3,26 +3,12 @@ import { MicrosoftAuthService } from "./auth";
 import { MicrosoftGraphClient } from "./graph-client";
 import { ImportModal } from "./import-modal";
 import { TaskImporter } from "./importer";
-import {
-  DEFAULT_SETTINGS,
-  MicrosoftTodoImporterSettingTab,
-  type MicrosoftTodoImporterSettings,
-  type SettingsPluginHost
-} from "./settings";
-import { isRecord } from "./type-guards";
-
-function parseSettings(value: unknown): MicrosoftTodoImporterSettings {
-  if (!isRecord(value)) {
-    return { ...DEFAULT_SETTINGS };
-  }
-  return {
-    clientId: typeof value.clientId === "string" ? value.clientId : DEFAULT_SETTINGS.clientId,
-    importRoot: typeof value.importRoot === "string" ? value.importRoot : DEFAULT_SETTINGS.importRoot
-  };
-}
+import { MicrosoftTodoImporterSettingTab, type SettingsPluginHost } from "./settings";
+import { parseSettings, type MicrosoftTodoImporterSettings } from "./settings-data";
+import type { TodoTaskList } from "./types";
 
 export default class MicrosoftTodoImporterPlugin extends Plugin implements SettingsPluginHost {
-  public override settings: MicrosoftTodoImporterSettings = { ...DEFAULT_SETTINGS };
+  public override settings: MicrosoftTodoImporterSettings = parseSettings(null);
   public auth!: MicrosoftAuthService;
   private graph!: MicrosoftGraphClient;
   private importer!: TaskImporter;
@@ -31,7 +17,7 @@ export default class MicrosoftTodoImporterPlugin extends Plugin implements Setti
     this.settings = parseSettings(await this.loadData());
     this.auth = new MicrosoftAuthService(this.app, () => this.settings.clientId);
     this.graph = new MicrosoftGraphClient(this.auth);
-    this.importer = new TaskImporter(this.app, this.graph, () => this.settings.importRoot);
+    this.importer = new TaskImporter(this.app, this.graph, () => this.settings);
 
     this.addRibbonIcon("list-checks", "Microsoft To Do importieren", () => this.openImporter());
     this.addCommand({
@@ -48,6 +34,10 @@ export default class MicrosoftTodoImporterPlugin extends Plugin implements Setti
 
   public async onClientIdChanged(): Promise<void> {
     await this.auth.disconnect();
+  }
+
+  public async loadTaskLists(): Promise<TodoTaskList[]> {
+    return this.graph.listTaskLists();
   }
 
   private openImporter(): void {
