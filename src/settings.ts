@@ -20,6 +20,8 @@ export interface SettingsPluginHost extends Plugin {
 }
 
 export class MicrosoftTodoImporterSettingTab extends PluginSettingTab {
+  private connectionRenderId = 0;
+
   public constructor(
     app: App,
     private readonly host: SettingsPluginHost
@@ -45,6 +47,8 @@ export class MicrosoftTodoImporterSettingTab extends PluginSettingTab {
             await this.host.saveSettings();
             if (previousValue !== this.host.settings.clientId) {
               await this.host.onClientIdChanged();
+              // Refresh only this row: a full display() would steal focus from the input.
+              await this.renderConnectionActions(connectionSetting);
             }
           })
       );
@@ -71,6 +75,8 @@ export class MicrosoftTodoImporterSettingTab extends PluginSettingTab {
   }
 
   private async renderConnectionActions(setting: Setting): Promise<void> {
+    this.connectionRenderId += 1;
+    const renderId = this.connectionRenderId;
     let accountName = "Nicht verbunden";
     try {
       const account = this.host.settings.clientId ? await this.host.auth.getAccount() : null;
@@ -80,6 +86,8 @@ export class MicrosoftTodoImporterSettingTab extends PluginSettingTab {
     } catch {
       accountName = "Nicht verbunden";
     }
+    // A newer render has started while the account was loading.
+    if (renderId !== this.connectionRenderId) return;
     setting.setDesc(accountName);
     setting.controlEl.empty();
     setting.addButton((button) =>
