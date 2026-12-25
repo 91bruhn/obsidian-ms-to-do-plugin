@@ -14,9 +14,8 @@ export class DeviceCodeModal extends Modal {
   }
 
   public override onOpen(): void {
-    this.authenticate().then(() => {
-      this.render()
-    });
+    this.render();
+    void this.authenticate();
   }
 
   public override onClose(): void {
