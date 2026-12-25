@@ -2,12 +2,15 @@ import { describe, expect, it, vi } from "vitest";
 import { createTaskMarkdown } from "../src/markdown";
 import type { ChecklistItem, TodoTask } from "../src/types";
 
+// Built from local time so that the expected wall-clock time is the same in every time zone.
+const createdDateTime = new Date(2026, 6, 9, 4, 7, 52, 536).toISOString();
+
 const task: TodoTask = {
   id: "task/id=1",
   title: "Angebot vorbereiten",
   status: "notStarted",
   importance: "high",
-  createdDateTime: "2026-07-09T02:07:52.536Z",
+  createdDateTime,
   body: { content: "Zeile 1\nZeile 2", contentType: "text" }
 };
 
@@ -30,6 +33,8 @@ tags:
   - task
 ---
 
+<!-- ms-todo:start (Inhalt wird beim Import ersetzt) -->
+
 # Teilaufgaben
 
 - Entwurf erstellen
@@ -38,6 +43,8 @@ tags:
 
 Zeile 1
 Zeile 2
+
+<!-- ms-todo:end -->
 `);
     vi.restoreAllMocks();
   });
@@ -53,6 +60,7 @@ Zeile 2
     expect(markdown).toContain("priority: low");
     expect(markdown).not.toContain("# Teilaufgaben");
     expect(markdown).not.toContain("# Notizen");
+    expect(markdown).not.toContain("<!-- ms-todo:");
     vi.restoreAllMocks();
   });
 

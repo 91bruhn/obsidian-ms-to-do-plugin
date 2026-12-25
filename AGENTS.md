@@ -10,6 +10,7 @@ This repository contains the desktop-only Obsidian plugin **Microsoft To Do Impo
 - `src/graph-client.ts`: typed Microsoft Graph REST access and response validation.
 - `src/importer.ts`: Vault indexing, folder/file decisions, create/update behavior.
 - `src/markdown.ts`: deterministic Markdown and YAML generation.
+- `src/note-merge.ts`: merges Microsoft data into an existing note without touching user content.
 - `src/import-modal.ts` and `src/settings.ts`: German user interface.
 - `src/main.ts`: plugin lifecycle and dependency wiring only.
 
@@ -41,8 +42,9 @@ On Windows use `npm.cmd` if the PowerShell execution policy blocks `npm.ps1`.
 - Never add a client secret. This is a public-client OAuth application.
 - Request read-only `Tasks.Read` access only.
 - Store the MSAL token cache in Obsidian SecretStorage, never in plugin `data.json`.
+- Never overwrite user content on re-import: only `ms-todo-list-id`, `priority`, and the text between the `ms-todo:start` and `ms-todo:end` markers are managed by the plugin. If these parts cannot be identified, report an error and leave the note unchanged.
 - Do not add telemetry or send task data anywhere except Microsoft Graph.
 
 ## Testing expectations
 
-Every change must keep typecheck, lint, tests, and the production build green. Add tests for changes to Graph parsing, filtering, paths, collision behavior, YAML, Markdown, and create/update decisions.
+Every change must keep typecheck, lint, tests, and the production build green. Add tests for changes to Graph parsing, filtering, paths, collision behavior, YAML, Markdown, note merging, and create/update decisions.

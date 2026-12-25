@@ -1,6 +1,7 @@
 import { normalizePath, TFile, TFolder, type App } from "obsidian";
 import type { ChecklistProvider } from "./graph-client";
 import { createTaskMarkdown } from "./markdown";
+import { mergeTaskMarkdown } from "./note-merge";
 import { sanitizePathSegment, withStableSuffix } from "./path-utils";
 import { isRecord } from "./type-guards";
 import type {
@@ -109,15 +110,17 @@ export class TaskImporter {
     }
 
     const checklistItems = await this.checklistProvider.listOpenChecklistItems(list.id, task.id);
-    const markdown = createTaskMarkdown(task, list.id, checklistItems);
     const existingFile = matches[0];
     const targetPath = this.findAvailableTaskPath(listFolderPath, task, existingFile);
 
     if (existingFile) {
+      // Merge first: if the note cannot be merged safely, it is not moved either.
+      await this.app.vault.process(existingFile, (content) =>
+        mergeTaskMarkdown(content, task, list.id, checklistItems)
+      );
       if (existingFile.path !== targetPath) {
         await this.app.fileManager.renameFile(existingFile, targetPath);
       }
-      await this.app.vault.process(existingFile, () => markdown);
       index.set(task.id, [existingFile]);
       return {
         taskId: task.id,
@@ -127,7 +130,10 @@ export class TaskImporter {
       };
     }
 
-    const createdFile = await this.app.vault.create(targetPath, markdown);
+    const createdFile = await this.app.vault.create(
+      targetPath,
+      createTaskMarkdown(task, list.id, checklistItems)
+    );
     index.set(task.id, [createdFile]);
     return {
       taskId: task.id,

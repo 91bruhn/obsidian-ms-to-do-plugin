@@ -1,6 +1,6 @@
 # Microsoft To Do Importer
 
-Dieses Desktop-Plugin importiert offene Aufgaben aus Microsoft To Do als eigenständige Markdown-Notes in einen Obsidian-Vault. Jede To-Do-Liste erhält einen eigenen Ordner. Bereits importierte Aufgaben werden über ihre Microsoft-Graph-ID erkannt und beim erneuten Import vollständig aktualisiert.
+Dieses Desktop-Plugin importiert offene Aufgaben aus Microsoft To Do als eigenständige Markdown-Notes in einen Obsidian-Vault. Jede To-Do-Liste erhält einen eigenen Ordner. Bereits importierte Aufgaben werden über ihre Microsoft-Graph-ID erkannt und beim erneuten Import aktualisiert, ohne eigene Ergänzungen zu überschreiben.
 
 > Microsoft To Do wird über die REST-API von Microsoft Graph angebunden. Microsoft Graph ist keine GraphQL-API. Für die Anmeldung wird kein API-Key und kein Client Secret benötigt, sondern die öffentliche Client-ID einer Microsoft-Entra-App-Registrierung.
 
@@ -70,6 +70,8 @@ tags:
   - task
 ---
 
+<!-- ms-todo:start (Inhalt wird beim Import ersetzt) -->
+
 # Teilaufgaben
 
 - Offener Checklistenpunkt
@@ -77,12 +79,28 @@ tags:
 # Notizen
 
 Inhalt der Microsoft-To-Do-Notiz
+
+<!-- ms-todo:end -->
 ```
 
 - Erledigte Aufgaben und erledigte Checklistenpunkte werden nicht angezeigt oder importiert.
 - `priority` ist nur für als wichtig markierte Aufgaben `high`, ansonsten `low`.
 - `dateCreated` wird in die lokale Zeitzone des Rechners konvertiert.
-- Beim erneuten Import ersetzt das Plugin die gesamte bestehende Note, einschließlich manueller Änderungen, und verschiebt bzw. benennt sie bei Bedarf um.
+- Die Markierungen erscheinen nur, wenn die Aufgabe Teilaufgaben oder eine Notiz enthält.
+
+### Erneuter Import
+
+| Teil der Note | Verhalten |
+| --- | --- |
+| Text zwischen `ms-todo:start` und `ms-todo:end` | Wird durch den aktuellen Stand aus Microsoft To Do ersetzt. |
+| `ms-todo-list-id` und `priority` | Werden aus Microsoft To Do aktualisiert. |
+| Alle anderen Properties, z. B. `status`, `tags` und eigene | Bleiben unverändert. |
+| Text außerhalb der Markierungen | Bleibt unverändert. |
+| Dateiname und Ordner | Werden an Aufgabentitel und Liste angepasst. |
+
+- Eigene Notizen gehören deshalb vor oder hinter den markierten Bereich.
+- Sind die Markierungen unvollständig oder doppelt, meldet das Plugin einen Fehler und ändert die Note nicht.
+- Notes aus älteren Versionen haben noch keine Markierungen. Ist der importierte Text darin unverändert, wird er übernommen. Andernfalls fügt das Plugin den markierten Bereich oben ein und behält den bisherigen Text darunter; Inhalte können dann einmalig doppelt vorkommen.
 
 ## Einschränkungen
 

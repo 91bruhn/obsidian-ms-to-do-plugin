@@ -50,7 +50,7 @@ function createTestFolder(path: string): TFolder {
   return folder;
 }
 
-function createFakeApp(existing: Array<{ path: string; taskId?: string }> = []): {
+function createFakeApp(existing: Array<{ path: string; taskId?: string; content?: string }> = []): {
   app: App;
   state: FakeVaultState;
 } {
@@ -62,7 +62,7 @@ function createFakeApp(existing: Array<{ path: string; taskId?: string }> = []):
     const file = createTestFile(item.path);
     entries.set(item.path, file);
     markdownFiles.push(file);
-    contents.set(item.path, "old content");
+    contents.set(item.path, item.content ?? "old content");
     if (item.taskId) {
       frontmatter.set(item.path, { frontmatter: { "ms-todo-task-id": item.taskId } });
     }
@@ -126,14 +126,25 @@ describe("TaskImporter", () => {
     expect(state.contents.has("Microsoft To Do/Arbeit/Task.md")).toBe(true);
   });
 
-  it("renames, moves and completely updates a matching note", async () => {
-    const { app, state } = createFakeApp([{ path: "Alt/Alter Name.md", taskId: "same-id" }]);
+  it("renames, moves and updates a matching note without losing own content", async () => {
+    const content =
+      '---\nms-todo-task-id: "same-id"\nms-todo-list-id: "old-list"\npriority: high\nstatus: done\n---\n\nMeine Notiz\n';
+    const { app, state } = createFakeApp([{ path: "Alt/Alter Name.md", taskId: "same-id", content }]);
     const importer = new TaskImporter(app, checklistProvider, () => "Microsoft To Do");
     const summary = await importer.importTasks(selection(createTask("same-id", "Neuer Name")), [list]);
     expect(summary.updated).toBe(1);
     expect(state.entries.has("Microsoft To Do/Arbeit/Neuer Name.md")).toBe(true);
-    expect(state.contents.get("Microsoft To Do/Arbeit/Neuer Name.md")).toContain("ms-todo-task-id");
-    expect(state.contents.get("Microsoft To Do/Arbeit/Neuer Name.md")).not.toBe("old content");
+    expect(state.contents.get("Microsoft To Do/Arbeit/Neuer Name.md")).toBe(
+      '---\nms-todo-task-id: "same-id"\nms-todo-list-id: "list-1"\npriority: low\nstatus: done\n---\n\nMeine Notiz\n'
+    );
+  });
+
+  it("reports an error and leaves a note alone that cannot be merged safely", async () => {
+    const { app, state } = createFakeApp([{ path: "Alt/Alter Name.md", taskId: "same-id" }]);
+    const importer = new TaskImporter(app, checklistProvider, () => "Microsoft To Do");
+    const summary = await importer.importTasks(selection(createTask("same-id", "Neuer Name")), [list]);
+    expect(summary.errors).toBe(1);
+    expect(state.contents.get("Alt/Alter Name.md")).toBe("old content");
   });
 
   it("skips duplicate task-id conflicts", async () => {
