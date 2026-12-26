@@ -1,6 +1,6 @@
 import { normalizePath, type App, type TFile } from "obsidian";
 import { AttachmentImporter } from "./attachments";
-import type { TaskDetailsProvider } from "./graph-client";
+import { GraphApiError, type TaskDetailsProvider } from "./graph-client";
 import { parseListProperties, URL_LIST_ID_PROPERTY } from "./list-properties";
 import { createTaskMarkdown } from "./markdown";
 import { addMissingProperties, mergeTaskMarkdown } from "./note-merge";
@@ -139,15 +139,22 @@ export class TaskImporter {
     }
 
     const { list, listProperties, options } = target;
-    const checklistItems = await this.provider.listOpenChecklistItems(list.id, task.id);
+    const existingFile = matches[0];
+    const messages: string[] = [];
+    const checklistItems = await this.loadDetails("Teilaufgaben", existingFile, messages, () =>
+      this.provider.listOpenChecklistItems(list.id, task.id)
+    );
     const attachments =
-      task.hasAttachments === true ? await this.provider.listAttachments(list.id, task.id) : [];
+      task.hasAttachments === true
+        ? await this.loadDetails("Anhänge", existingFile, messages, () =>
+            this.provider.listAttachments(list.id, task.id)
+          )
+        : [];
     const noteOptions: NoteOptions = {
       subtaskStyle: options.subtaskStyle,
       listProperties,
       attachmentLines: []
     };
-    const existingFile = matches[0];
     const targetPath = this.findAvailableNotePath(
       target.listFolderPath,
       createNoteName(task.title),
@@ -186,8 +193,34 @@ export class TaskImporter {
       status: existingFile ? "updated" : "created",
       path: note.path
     };
-    if (errors.length > 0) item.message = errors.join(" ");
+    messages.push(...errors);
+    if (messages.length > 0) item.message = messages.join(" ");
     return item;
+  }
+
+  /**
+   * A new note is created without details that Graph refuses permanently. An existing note is
+   * not updated in that case because its subtasks and attachment links would get lost.
+   */
+  private async loadDetails<T>(
+    label: string,
+    existingFile: TFile | undefined,
+    messages: string[],
+    load: () => Promise<T[]>
+  ): Promise<T[]> {
+    try {
+      return await load();
+    } catch (error: unknown) {
+      const message = `${label} konnten nicht geladen werden (${messageFromError(error)}).`;
+      if (existingFile) {
+        throw new Error(`${message} Die Note wurde nicht geändert.`, { cause: error });
+      }
+      if (!(error instanceof GraphApiError) || !error.isAccessDenied) {
+        throw new Error(message, { cause: error });
+      }
+      messages.push(message);
+      return [];
+    }
   }
 
   private importAttachments(

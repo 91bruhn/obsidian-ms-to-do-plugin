@@ -8,6 +8,11 @@ describe("path utilities", () => {
     expect(sanitizePathSegment("...", "Fallback")).toBe("Fallback");
   });
 
+  it("shortens long names without splitting an emoji", () => {
+    expect(createNoteName(`A${"d".repeat(256)}`)).toBe(`A${"d".repeat(159)}`);
+    expect(sanitizePathSegment(`${"d".repeat(159)}😀`, "Fallback")).toBe("d".repeat(159));
+  });
+
   it("creates deterministic collision suffixes", () => {
     expect(stableShortHash("same-id")).toBe(stableShortHash("same-id"));
     expect(stableShortHash("same-id")).not.toBe(stableShortHash("other-id"));

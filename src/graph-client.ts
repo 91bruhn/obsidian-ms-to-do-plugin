@@ -22,10 +22,26 @@ type ItemParser<T> = (value: unknown) => T;
 export class GraphApiError extends Error {
   public constructor(
     message: string,
-    public readonly status: number
+    public readonly status: number,
+    public readonly code?: string
   ) {
     super(message);
     this.name = "GraphApiError";
+  }
+
+  /** Graph refuses this resource although the token itself is valid. */
+  public get isAccessDenied(): boolean {
+    return (this.status === 401 || this.status === 403) && this.code?.toLowerCase() === "accessdenied";
+  }
+}
+
+function readErrorCode(text: string): string | undefined {
+  try {
+    const raw: unknown = JSON.parse(text);
+    const error = isRecord(raw) ? raw.error : undefined;
+    return isRecord(error) && typeof error.code === "string" ? error.code : undefined;
+  } catch {
+    return undefined;
   }
 }
 
@@ -215,7 +231,8 @@ export class MicrosoftGraphClient implements TaskDetailsProvider {
     if (response.status < 200 || response.status >= 300) {
       throw new GraphApiError(
         `Microsoft Graph antwortete mit HTTP ${response.status}: ${response.text.slice(0, 500)}`,
-        response.status
+        response.status,
+        readErrorCode(response.text)
       );
     }
     return response;

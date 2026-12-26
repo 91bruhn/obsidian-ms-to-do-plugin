@@ -1,6 +1,7 @@
 import { formatLocalDateTime } from "./date-format";
+import { isTitleTooLong } from "./path-utils";
 import type { ChecklistItem, FrontmatterProperty, NoteOptions, SubtaskStyle, TodoTask } from "./types";
-import { extractUrls } from "./url-utils";
+import { extractUrls, isSingleUrl } from "./url-utils";
 
 const MANAGED_START = "<!-- ms-todo:start (Inhalt wird beim Import ersetzt) -->";
 const MANAGED_END = "<!-- ms-todo:end -->";
@@ -33,9 +34,12 @@ export function formatDateCreated(task: TodoTask): string {
   return formatLocalDateTime(task.createdDateTime);
 }
 
-/** Title URLs come first because file names cannot contain them unchanged. */
+/** Title URLs and long titles come first because file names cannot contain them unchanged. */
 function renderNotes(task: TodoTask): string {
   const noteContent = task.body?.content ?? "";
+  if (isTitleTooLong(task.title) && !isSingleUrl(task.title)) {
+    return [task.title.trim(), noteContent].filter((part) => part.trim().length > 0).join("\n\n");
+  }
   const noteUrls = new Set(extractUrls(noteContent));
   const titleUrls = extractUrls(task.title).filter((url) => !noteUrls.has(url));
   return [titleUrls.join("\n"), noteContent].filter((part) => part.trim().length > 0).join("\n\n");

@@ -137,6 +137,7 @@ Inhalt der Microsoft-To-Do-Notiz
 - Das Plugin zeigt und importiert keine erledigten Teilaufgaben.
 - Das Plugin schreibt Teilaufgaben als Aufzählungspunkte. Du kannst in den Einstellungen Checkboxen wählen.
 - Ein Haken in der Note ändert die Teilaufgabe in Microsoft To Do nicht. Wenn die Teilaufgabe dort offen ist, entfernt der nächste Import den Haken.
+- Manchmal verweigert Microsoft den Zugriff auf Teilaufgaben oder Anhänge einer Aufgabe. Dann legt das Plugin eine neue Note ohne sie an und zeigt einen Hinweis. Eine bestehende Note ändert das Plugin dann nicht.
 
 ### Properties
 
@@ -151,6 +152,7 @@ Das Plugin schreibt die Markierungen nur, wenn die Aufgabe mindestens eines dies
 - Teilaufgaben
 - Eine Notiz
 - Eine URL im Titel
+- Einen Titel mit mehr als 160 Zeichen
 - Anhänge
 
 ### Titel und URLs
@@ -159,6 +161,7 @@ Das Plugin schreibt die Markierungen nur, wenn die Aufgabe mindestens eines dies
 - Das Plugin ersetzt Zeichen, die in Dateinamen verboten sind. Es ersetzt auch Zeichen, die Obsidian-Links stören (`#`, `^`, `[`, `]`).
 - Wenn der Titel nur aus einer URL besteht, beginnt der Dateiname mit `URL - `. Ein Beispiel ist `URL - example.com-artikel`. Windows erlaubt keinen Doppelpunkt in Dateinamen.
 - Das Plugin schreibt die vollständigen URLs aus dem Titel unter `## Notizen`. Es setzt keinen Aufzählungspunkt davor.
+- Ein Dateiname hat höchstens 160 Zeichen. Wenn der Titel länger ist, schreibt das Plugin den ganzen Titel unter `## Notizen`.
 
 ### Anhänge
 

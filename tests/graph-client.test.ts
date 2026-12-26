@@ -161,6 +161,19 @@ describe("Graph response parsing", () => {
     });
   });
 
+  it("tells a refused resource from an invalid token", async () => {
+    const client = new MicrosoftGraphClient(auth);
+    const load = (status: number, body: unknown): Promise<unknown> => {
+      requestMock.mockResolvedValueOnce(response(status, body));
+      return client.listOpenChecklistItems("list", "task");
+    };
+    await expect(load(401, { error: { code: "accessDenied" } })).rejects.toMatchObject({ isAccessDenied: true });
+    await expect(load(401, { error: { code: "InvalidAuthenticationToken" } })).rejects.toMatchObject({
+      isAccessDenied: false
+    });
+    await expect(load(401, "kein JSON")).rejects.toMatchObject({ status: 401, isAccessDenied: false });
+  });
+
   it("reports failed downloads and malformed attachments", async () => {
     requestMock.mockResolvedValueOnce(response(404, "fehlt"));
     await expect(new MicrosoftGraphClient(auth).downloadAttachment("l", "t", "a")).rejects.toThrow("HTTP 404");

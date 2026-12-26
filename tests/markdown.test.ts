@@ -84,6 +84,16 @@ Zeile 2
     expect(createTaskMarkdown(sameUrl, "list", [], options).match(/example\.com/g)).toHaveLength(1);
   });
 
+  it("keeps a title in the note that is too long for the file name", () => {
+    const title = `${"d".repeat(160)} https://example.com/a`;
+    expect(createTaskMarkdown({ ...task, title }, "list", [], options)).toContain(
+      `## Notizen\n\n${title}\n\nZeile 1\n`
+    );
+    const longUrl = `https://example.com/${"x".repeat(200)}`;
+    expect(createTaskMarkdown({ ...task, title: longUrl }, "list", [], options).split(longUrl)).toHaveLength(2);
+    expect(createTaskMarkdown({ ...task, title: "d".repeat(160) }, "list", [], options)).not.toContain("ddd");
+  });
+
   it("lists attachments in their own section", () => {
     const markdown = createTaskMarkdown(task, "list", [], { ...options, attachmentLines: ["![[a.jpg]]"] });
     expect(markdown).toContain("Zeile 2\n\n## Anhänge\n\n![[a.jpg]]\n\n<!-- ms-todo:end -->");

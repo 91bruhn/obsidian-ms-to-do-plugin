@@ -8,6 +8,11 @@
   --ms-todo-importer-gap: 0.75rem;
 }
 
+/* Long titles without spaces must not widen the dialog. */
+.ms-todo-importer {
+  overflow-wrap: anywhere;
+}
+
 .ms-todo-importer__search {
   display: flex;
   flex-wrap: wrap;

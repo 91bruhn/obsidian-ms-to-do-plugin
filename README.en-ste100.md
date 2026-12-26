@@ -139,6 +139,7 @@ Inhalt der Microsoft-To-Do-Notiz
 - The plugin does not show or import completed subtasks.
 - The plugin writes subtasks as a bullet list. You can set the plugin to write them as checkboxes.
 - If you select a checkbox in the note, the subtask in Microsoft To Do does not change. If the subtask is open there, the next import clears the checkbox.
+- If Microsoft does not permit access to the subtasks or attachments of a task, the plugin makes a new note without them and shows a message. It does not change a note that is already there.
 
 ### Properties
 
@@ -153,6 +154,7 @@ The plugin writes the markers only if the task has one or more of these items:
 - Subtasks
 - Task text
 - A URL in the title
+- A title with more than 160 characters
 - Attachments
 
 ### Titles and URLs
@@ -161,6 +163,7 @@ The plugin writes the markers only if the task has one or more of these items:
 - The plugin replaces characters that are not permitted in file names. It also replaces characters that cause problems in Obsidian links (`#`, `^`, `[`, `]`).
 - If the title is only a URL, the file name starts with `URL - `. An example is `URL - example.com-artikel`. Windows does not permit a colon in file names.
 - The plugin writes the full URLs from the title below `## Notizen`. It does not put a bullet before them.
+- A file name has a maximum of 160 characters. If the title is longer, the plugin writes the full title below `## Notizen`.
 
 ### Attachments
 

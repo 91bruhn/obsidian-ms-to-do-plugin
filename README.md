@@ -97,14 +97,16 @@ Inhalt der Microsoft-To-Do-Notiz
 - Erledigte Aufgaben und erledigte Checklistenpunkte werden nicht angezeigt oder importiert.
 - `priority` ist nur für als wichtig markierte Aufgaben `high`, ansonsten `low`.
 - `date_created` ist der Erstellungszeitpunkt der Aufgabe in der lokalen Zeit des Rechners. Obsidian zeigt ihn als Datum und Uhrzeit an, zum Beispiel `25.12.2026 11:25`, wenn die Property den Typ „Datum & Uhrzeit“ hat.
-- Die Markierungen erscheinen nur, wenn die Aufgabe Teilaufgaben, eine Notiz, eine URL im Titel oder Anhänge enthält.
+- Die Markierungen erscheinen nur, wenn die Aufgabe Teilaufgaben, eine Notiz, eine URL im Titel, einen sehr langen Titel oder Anhänge enthält.
 - Teilaufgaben werden als Aufzählungspunkte übernommen, auf Wunsch als Checkboxen. Dort gesetzte Haken werden beim nächsten Import zurückgesetzt, solange die Teilaufgabe in Microsoft To Do offen ist.
+- Verweigert Microsoft den Zugriff auf Teilaufgaben oder Anhänge einer Aufgabe, wird eine neue Note ohne sie angelegt und das Ergebnis weist darauf hin. Eine bestehende Note bleibt in diesem Fall unverändert.
 
 ### Titel und URLs
 
 - Der Aufgabentitel wird zum Dateinamen. In Dateinamen verbotene Zeichen und Zeichen, die Obsidian-Links stören (`#`, `^`, `[`, `]`), werden ersetzt.
 - Besteht der Titel nur aus einer URL, heißt die Note zum Beispiel `URL - example.com-artikel`. Ein Doppelpunkt ist in Windows-Dateinamen nicht erlaubt.
 - URLs aus dem Titel stehen vollständig und ohne Aufzählungspunkt unter `## Notizen`.
+- Dateinamen werden auf 160 Zeichen gekürzt. Ist der Titel länger, steht er vollständig unter `## Notizen`.
 
 ### Anhänge
 

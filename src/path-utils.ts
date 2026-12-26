@@ -25,6 +25,8 @@ const WINDOWS_RESERVED_NAMES = new Set([
   "LPT9"
 ]);
 
+const MAX_SEGMENT_LENGTH = 160;
+
 export function sanitizePathSegment(value: string, fallback: string): string {
   const withoutControlCharacters = [...value]
     .map((character) => (character.codePointAt(0) ?? 0) < 32 ? "-" : character)
@@ -41,7 +43,9 @@ export function sanitizePathSegment(value: string, fallback: string): string {
   if (WINDOWS_RESERVED_NAMES.has(result.toUpperCase())) {
     result = `_${result}`;
   }
-  return result.slice(0, 160).replace(/[. ]+$/g, "") || fallback;
+  // The cut must not leave half an emoji behind.
+  const shortened = result.slice(0, MAX_SEGMENT_LENGTH).replace(/[\uD800-\uDBFF]$/, "");
+  return shortened.replace(/[. ]+$/g, "") || fallback;
 }
 
 export function stableShortHash(value: string): string {
@@ -67,6 +71,11 @@ export function sanitizeFileName(value: string, fallback: string): string {
     .replace(/[#^]/g, "-")
     .replace(/^[\s.]+/, "");
   return sanitizePathSegment(linkSafe, fallback);
+}
+
+/** Tells whether the note name cannot hold the whole title. */
+export function isTitleTooLong(title: string): boolean {
+  return title.trim().length > MAX_SEGMENT_LENGTH;
 }
 
 /** Creates the note name for a task title. URLs lose their scheme, pure URL titles get a prefix. */

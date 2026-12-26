@@ -26,7 +26,7 @@ vi.mock("obsidian", () => {
 });
 
 import { TFile, TFolder, type App, type CachedMetadata } from "obsidian";
-import type { TaskDetailsProvider } from "../src/graph-client";
+import { GraphApiError, type TaskDetailsProvider } from "../src/graph-client";
 import { TaskImporter } from "../src/importer";
 import { parseSettings } from "../src/settings-data";
 import type { ImportOptions, ImportSelection, TaskAttachment, TodoTask, TodoTaskList } from "../src/types";
@@ -256,6 +256,44 @@ describe("TaskImporter", () => {
     expect(summary.created).toBe(1);
     expect(summary.items[0]?.message).toContain("Kaputt.jpg");
     expect(state.contents.get("Microsoft To Do/Arbeit/Task.md")).toContain("[[Task_2.jpg|Foto.jpg]]");
+  });
+
+  it("creates a new note without details that Graph refuses", async () => {
+    const { app, state } = createFakeApp();
+    const graph = createProvider();
+    const denied = new GraphApiError("HTTP 401", 401, "accessDenied");
+    vi.spyOn(graph, "listOpenChecklistItems").mockRejectedValue(denied);
+    vi.spyOn(graph, "listAttachments").mockRejectedValue(denied);
+    const importer = new TaskImporter(app, graph, getOptions());
+    const title = `A${"d".repeat(254)}12`;
+    const summary = await importer.importTasks(selection({ ...createTask("id", title), hasAttachments: true }), [list]);
+    expect(summary).toMatchObject({ created: 1, errors: 0 });
+    expect(summary.items[0]?.message).toBe(
+      "Teilaufgaben konnten nicht geladen werden (HTTP 401). Anhänge konnten nicht geladen werden (HTTP 401)."
+    );
+    expect(state.contents.get(`Microsoft To Do/Arbeit/${title.slice(0, 160)}.md`)).toContain(title);
+  });
+
+  it("does not create a note when loading details fails for another reason", async () => {
+    const { app, state } = createFakeApp();
+    const graph = createProvider();
+    vi.spyOn(graph, "listOpenChecklistItems").mockRejectedValue(new GraphApiError("HTTP 503", 503));
+    const importer = new TaskImporter(app, graph, getOptions());
+    const summary = await importer.importTasks(selection(createTask("id")), [list]);
+    expect(summary.errors).toBe(1);
+    expect(state.markdownFiles).toHaveLength(0);
+  });
+
+  it("leaves an existing note alone when Graph refuses its details", async () => {
+    const content = '---\nms-todo-task-id: "id"\n---\n\nMeine Notiz\n';
+    const { app, state } = createFakeApp([{ path: "Alt/Name.md", taskId: "id", content }]);
+    const graph = createProvider();
+    vi.spyOn(graph, "listOpenChecklistItems").mockRejectedValue(new GraphApiError("HTTP 401", 401, "accessDenied"));
+    const importer = new TaskImporter(app, graph, getOptions());
+    const summary = await importer.importTasks(selection(createTask("id", "Neuer Name")), [list]);
+    expect(summary.errors).toBe(1);
+    expect(summary.items[0]?.message).toContain("Die Note wurde nicht geändert.");
+    expect(state.contents.get("Alt/Name.md")).toBe(content);
   });
 
   it("collects URLs of a URL list in one note without duplicates", async () => {
