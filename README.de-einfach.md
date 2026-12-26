@@ -79,6 +79,10 @@ Für eine manuelle Installation brauchst du nur die Dateien `manifest.json`, `ma
 2. Wähle ganze Listen oder einzelne offene Aufgaben.
 3. Starte den Import.
 
+Im Import-Dialog kannst du suchen. Ein Feld findet Listen nach ihrem Namen. Das andere Feld findet Aufgaben nach ihrem Titel. Du kannst beide Felder zusammen benutzen.
+
+Wenn du nach Aufgaben suchst, wählt das Kästchen einer Liste nur die sichtbaren Aufgaben aus. Ausgewählte Aufgaben bleiben ausgewählt, auch wenn die Suche sie ausblendet.
+
 Dies ist ein Beispiel für die Ordnerstruktur:
 
 ```text

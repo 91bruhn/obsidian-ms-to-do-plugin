@@ -8,6 +8,24 @@
   --ms-todo-importer-gap: 0.75rem;
 }
 
+.ms-todo-importer__search {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ms-todo-importer-gap);
+}
+
+.ms-todo-importer__search > * {
+  flex: 1 1 14rem;
+}
+
+.ms-todo-importer__toolbar .setting-item-info {
+  display: none;
+}
+
+.ms-todo-importer__toolbar .setting-item-control {
+  flex-wrap: wrap;
+}
+
 .ms-todo-importer__lists {
   display: flex;
   flex-direction: column;
@@ -30,6 +48,21 @@
   padding: 0.7rem 0.8rem;
   cursor: pointer;
   user-select: none;
+}
+
+.ms-todo-importer__chevron {
+  display: flex;
+  color: var(--text-muted);
+}
+
+.ms-todo-importer__list[open] > summary > .ms-todo-importer__chevron {
+  transform: rotate(90deg);
+}
+
+.ms-todo-importer__match {
+  border-radius: 2px;
+  color: inherit;
+  background: var(--text-highlight-bg);
 }
 
 .ms-todo-importer__list-title {

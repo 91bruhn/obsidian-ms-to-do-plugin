@@ -81,6 +81,10 @@ For a manual installation, only the files `manifest.json`, `main.js`, and `style
 2. Select full lists or single open tasks.
 3. Start the import.
 
+You can search in the import window. One field finds lists by name. The other field finds tasks by title. You can use the two fields together.
+
+If you search for tasks, the checkbox of a list selects only the tasks that you see. Selected tasks that the search hides stay selected.
+
 This is an example of the folder structure:
 
 ```text

@@ -46,6 +46,8 @@ Für eine manuelle Installation werden `manifest.json`, `main.js` und `styles.cs
 5. Öffne den Import über das Listen-Symbol im Ribbon oder den Command **Microsoft To Do importieren**.
 6. Wähle ganze Listen oder einzelne offene Aufgaben und starte den Import.
 
+Im Import-Dialog lassen sich Listen nach Namen und Aufgaben nach Titel filtern, auch beides zusammen. Ist eine Aufgabensuche aktiv, wählt das Kästchen einer Liste nur die angezeigten Aufgaben aus. Bereits ausgewählte, aber ausgeblendete Aufgaben bleiben ausgewählt.
+
 Die Ordnerstruktur sieht beispielsweise so aus:
 
 ```text

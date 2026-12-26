@@ -17,6 +17,7 @@ This repository contains the desktop-only Obsidian plugin **Microsoft To Do Impo
 - `src/list-properties.ts`: validation of the YAML properties configured per list.
 - `src/settings-data.ts`: settings model, defaults, and parsing.
 - `src/import-modal.ts` and `src/settings.ts`: German user interface.
+- `src/list-filter.ts`: list and task search of the import dialog, including match positions.
 - `src/main.ts`: plugin lifecycle and dependency wiring only.
 
 Keep business logic out of UI classes. Prefer small pure functions where possible.
@@ -52,4 +53,4 @@ On Windows use `npm.cmd` if the PowerShell execution policy blocks `npm.ps1`.
 
 ## Testing expectations
 
-Every change must keep typecheck, lint, tests, and the production build green. Add tests for changes to Graph parsing, filtering, paths, collision behavior, YAML, Markdown, note merging, attachments, URL lists, settings parsing, and create/update decisions.
+Every change must keep typecheck, lint, tests, and the production build green. Add tests for changes to Graph parsing, filtering, list search, paths, collision behavior, YAML, Markdown, note merging, attachments, URL lists, settings parsing, and create/update decisions.
